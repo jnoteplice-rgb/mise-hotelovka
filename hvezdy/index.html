@@ -140,7 +140,9 @@ const lis=k=>k===1?'1 lístek':k>1&&k<5?k+' lístky':k+' lístků';
 const hvezd=k=>k===1?'1 hvězdu':k<5?k+' hvězdy':k+' hvězd';
 const soucty=()=>S.hraci.map(p=>({...p,k:S.body.filter(b=>b.h===p.id).reduce((a,b)=>a+b.k,0)})).sort((a,b)=>b.k-a.k);
 const aktiv=()=>S.hraci.filter(p=>!p.z&&!p.m);
-const VERZE=6;let mt={};
+const VERZE=7;
+// vlastní sázku si pamatuje jen tenhle mobil, server o ní ostatním nic neřekne
+const moje=(()=>{try{return JSON.parse(LS.get('sazky')||'{}')}catch{return {}}})();let mt={};
 const hlasi=()=>S.hlas||[];
 let posun=0,za=null,jiste=false,jisT;
 const otevrene=u=>u.sd&&!u.do&&Date.now()+posun<Date.parse(u.sd);
@@ -192,7 +194,7 @@ const per=(id,a,on,x='')=>`<button type="button" class="per ${x}" data-a="${a}" 
 const PLAY='<svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="35" fill="#ffc54a"/><path d="M29 21.500v31L55 37z" fill="#3a2503"/></svg>';
 const uvod=()=>`<button type="button" class="uv" data-a="video" aria-label="Přehrát úvodní video"><img src="video.webp" alt="" width="960" height="540"><span>${PLAY}</span></button>`;
 const zisk=ud=>{const o={};for(const b of S.body.filter(b=>b.u===ud)){(o[b.h]??={k:0,p:[]}).k+=b.k;o[b.h].p.push(b.p)}return Object.entries(o).sort((a,b)=>b[1].k-a[1].k)};
-const PRAV=`<p>Hrajte, co chcete. Hru založí organizátor a každému hráči se na mobilu otevřou dvě minuty na sázku. Vsadit můžeš i na sebe. Kdo to nestihne, sází na sebe automaticky.</p><p>Vítěz dostane hvězdy podle délky hry. Kdo na něj vsadil, dostane jednu.</p><table class="tab"><tr><td>Krátká, do 20 minut</td><td>1</td></tr><tr><td>Střední, do hodiny</td><td>2</td></tr><tr><td>Dlouhá, hodina až dvě</td><td>3, druhý 1</td></tr><tr><td>Celovečerní, přes dvě hodiny</td><td>5, druhý 2, ostatní 1</td></tr></table><p>Ve dvou se nesází. Stejná krátká hra se počítá nejvýš třikrát za den. Tajná mise je za jednu hvězdu a uznává ji organizátor.</p><p>Hvězdy se nikdy neberou. Kdo nechce hrát, dá si pauzu a o nic nepřijde.</p><p>Na Silvestra je každá hvězda jeden lístek v klobouku. Jeden lístek má každý jistý, i kdyby nehrál vůbec.</p>`;
+const PRAV=`<p>Hrajte, co chcete. Hru založí organizátor a každému hráči se na mobilu otevřou dvě minuty na sázku. Vsadit můžeš i na sebe. Kdo to nestihne, sází na sebe automaticky. Sázky jsou tajné, nikdo nevidí, kdo na koho sází.</p><p>Vítěz dostane hvězdy podle délky hry. Kdo na něj vsadil, dostane jednu.</p><table class="tab"><tr><td>Krátká, do 20 minut</td><td>1</td></tr><tr><td>Střední, do hodiny</td><td>2</td></tr><tr><td>Dlouhá, hodina až dvě</td><td>3, druhý 1</td></tr><tr><td>Celovečerní, přes dvě hodiny</td><td>5, druhý 2, ostatní 1</td></tr></table><p>Ve dvou se nesází. Stejná krátká hra se počítá nejvýš třikrát za den. Tajná mise je za jednu hvězdu a uznává ji organizátor.</p><p>Hvězdy se nikdy neberou. Kdo nechce hrát, dá si pauzu a o nic nepřijde.</p><p>Na Silvestra je každá hvězda jeden lístek v klobouku. Jeden lístek má každý jistý, i kdyby nehrál vůbec.</p>`;
 // hry na tahy (Hedbanz): kdo je na řadě, minutovka a počítání karet
 const hbs=u=>{const t=u.hb.t,c=i=>t.filter(x=>x.h===i).length,k=i=>t.filter(x=>x.h===i&&x.ok).length,m=Math.min(...u.h.map(c)),na=u.h.find(i=>c(i)===m),nej=Math.max(...u.h.map(k));return {n:t.length,k,na,kolo:m+1,nej,konec:t.length>0&&u.h.every(i=>c(i)===m)&&nej>=u.hb.cil,vit:u.h.filter(i=>nej>0&&k(i)===nej)}};
 const zbTah=u=>Math.ceil(u.hb.tah-(Date.now()+posun-Date.parse(u.hb.od))/1000);
@@ -207,10 +209,10 @@ let zvuk=null,pipnuto='';
 const pip=()=>{try{navigator.vibrate?.([300,120,300]);if(zvuk)for(const [t,f] of[[0,880],[.22,880],[.44,1320]]){const o=zvuk.createOscillator(),g=zvuk.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,zvuk.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,zvuk.currentTime+t+.2);o.connect(g).connect(zvuk.destination);o.start(zvuk.currentTime+t);o.stop(zvuk.currentTime+t+.21)}}catch{}};
 function karta(u){const o=otevrene(u),ja2=za?.id===u.id?za.h:ja,sazi=o&&u.h.includes(ja2),s=u.s||{},ceka=u.h.filter(i=>!s[i]);
  return `<div class="run"><div class="kar"><img src="karty.webp" alt=""><h2>${E(u.n)}</h2><span class="hv" aria-label="za ${hvezd(VYHRA[u.d])}">${st().repeat(VYHRA[u.d])}</span></div>
- ${sazi?`<h2>${ja2===ja?'Kdo podle tebe vyhraje?':`Na koho sází ${E(jm(ja2))}?`}</h2><p>${ja2===ja?'Klidně vsaď na sebe. ':''}Zavírá se za <b data-do="${u.id}">${zbyva(u)}</b>.</p><div class="who">${u.h.map(i=>`<button type="button" class="per" data-a="sazka" data-v="${u.id}|${E(ja2)}|${E(i)}" aria-pressed="${s[ja2]===i}">${ava(i)}${E(jm(i))}</button>`).join('')}</div>${ja2!==ja?'<button type="button" class="lnk" data-a="zaniko">Zpátky</button>':''}`:''}
+ ${sazi?`<h2>${ja2===ja?'Kdo podle tebe vyhraje?':`Na koho sází ${E(jm(ja2))}?`}</h2><p>${ja2===ja?'Nikdo to neuvidí. Klidně vsaď na sebe. ':''}Zavírá se za <b data-do="${u.id}">${zbyva(u)}</b>.</p><div class="who">${u.h.map(i=>`<button type="button" class="per" data-a="sazka" data-v="${u.id}|${E(ja2)}|${E(i)}" aria-pressed="${ja2===ja&&moje[u.id+ja]===i}">${ava(i)}${E(jm(i))}</button>`).join('')}</div>${ja2!==ja?'<button type="button" class="lnk" data-a="zaniko">Zpátky</button>':''}`:''}
  ${u.hb&&!o?hbKarta(u):''}
  ${o?`<p>Vsazeno ${u.h.length-ceka.length} z ${u.h.length}.${sazi?'':` Zavírá se za <b data-do="${u.id}">${zbyva(u)}</b>.`}${ceka.length&&!org?` Čeká se na: ${E(jmena(ceka))}.`:''}</p>${org&&ceka.length&&!za?`<p>Chybí ještě tihle. Kdo nemá mobil po ruce, vsaď za něj:</p><div class="chips">${ceka.map(i=>`<button type="button" class="chip" data-a="zakoho" data-v="${u.id}|${E(i)}">${E(jm(i))}</button>`).join('')}</div>`:''}${org?`<button type="button" class="lnk" data-a="zavri" data-v="${u.id}">Zavřít sázky hned</button>`:''}`
- :u.sd?`<p>Hraje se (${cas(u.od)}), sázky jsou zavřené.</p><dl class="ver">${u.h.map(i=>[i,u.h.filter(x=>(s[x]||x)===i)]).filter(x=>x[1].length).map(([i,x])=>`<div><dt>${ava(i)}${E(jm(i))}</dt><dd>sází ${E(jmena(x))}</dd></div>`).join('')}</dl>`:`<p>Hraje se (${cas(u.od)}), tentokrát bez sázek.</p>`}
+ :u.sd?`<p>Hraje se (${cas(u.od)}), sázky jsou zavřené a tajné.</p>${u.h.includes(ja)?`<button type="button" class="lnk" data-a="mojesazka" data-v="${u.id}">Na koho sázím?</button>`:''}`:`<p>Hraje se (${cas(u.od)}), tentokrát bez sázek.</p>`}
  ${org?`<div class="ovl"><button type="button" data-a="dohrano" data-v="${u.id}">Dohráno</button><button type="button" class="x" data-a="zrus" data-v="${u.id}">${tip===u.id?'Opravdu zrušit?':'Zrušit'}</button></div>`:''}</div>`}
 const V={
 kdo(){return `<div class="pad top"><h1>Hvězdy nad chatou</h1><h2>Kdo jsi?</h2><p>Vyber se jednou a appka si tě bude pamatovat.</p><div class="who">${S.hraci.map(p=>per(p.id,'ja',false)).join('')}</div></div>`},
@@ -295,7 +297,8 @@ const A={
  async zavrivid(){const v=$('#vid video');v.pause();$('#vid').hidden=true;LS.set('video-1',1)},
  async bezvidea(){LS.set('video-1',1);say('Video najdeš dole v části Jak se hraje.',5000)},
  async uznat(v){const [h,den,ano]=v.split('|');await akce({a:'uznat',hrac:h,den,ano:ano==='1'});if(ano==='1')return 1},
- async sazka(v){const [id,h,t]=v.split('|');await akce({a:'sazka',id:+id,hrac:h,tip:t});if(h!==ja)za=null},
+ async sazka(v){const [id,h,t]=v.split('|');await akce({a:'sazka',id:+id,hrac:h,tip:t},()=>{if(h===ja){moje[id+ja]=t;LS.set('sazky',JSON.stringify(moje))}});if(h!==ja)za=null},
+ async mojesazka(v){const t=moje[v+ja];say(t?`Sázíš na: ${jm(t)}`:'Sázka z tohohle mobilu není. Kdo nevsadil, sází na sebe.',3000)},
  async zavri(v){za=null;await akce({a:'zavri',id:+v})},
  async tah(v){const [id,co,n]=v.split('|');await akce({a:'tah',id:+id,co,n:+n})},
  async hbkonec(v){const u=S.ud.find(u=>u.id===+v);let ok;await akce({a:'konec',id:+v,vitezove:hbs(u).vit},()=>{ok=1;vys=+v});if(ok){tab='vys';return 1}},
