@@ -133,7 +133,7 @@ const lis=k=>k===1?'1 lístek':k>1&&k<5?k+' lístky':k+' lístků';
 const hvezd=k=>k===1?'1 hvězdu':k<5?k+' hvězdy':k+' hvězd';
 const soucty=()=>S.hraci.map(p=>({...p,k:S.body.filter(b=>b.h===p.id).reduce((a,b)=>a+b.k,0)})).sort((a,b)=>b.k-a.k);
 const aktiv=()=>S.hraci.filter(p=>!p.z&&!p.m);
-let posun=0,za=null;
+let posun=0,za=null,jiste=false,jisT;
 const otevrene=u=>u.sd&&!u.do&&Date.now()+posun<Date.parse(u.sd);
 const zbyva=u=>{const z=Math.max(0,Math.ceil((Date.parse(u.sd)-Date.now()-posun)/1000));return `${Math.floor(z/60)}:${String(z%60).padStart(2,'0')}`};
 const lidi=n=>n===1?'1 člověk':n<5&&n?n+' lidé':n+' lidí';
@@ -217,7 +217,7 @@ vys(){const u=S.ud.find(u=>u.id===vys),z=u?zisk(u.id):[];if(!u){tab='nebe';retur
  return `<div class="pad top"><h1>${E(u.n)}</h1><h2>${z.length?'Hvězdy jsou rozdané':'Dnes už počtvrté, takže jen pro radost'}</h2><ul class="gain">${z.map(([h,x])=>`<li>${ava(h)}<div>${E(jm(h))}</div><span class="h">${st('pop').repeat(x.k)}</span><em>${E(x.p.join(' a '))}</em></li>`).join('')}</ul><button type="button" class="big" data-a="tab" data-v="nebe">Podívat se na nebe</button><button type="button" class="alt" data-a="nova">Další hra</button></div>`},
 mise(){const d=S.mise.includes(ja);
  return `<div class="pad top"><h1>Tajná mise</h1><p>Každý má na den jednu svoji. Nikomu ji neukazuj. Když ji splníš, máš hvězdu.</p>
- <div class="env">${d?`<span style="font-size:60px;line-height:0">${st('pop')}</span><p>Splněno!</p><p class="sm">Další mise na tebe čeká zítra ráno.</p>`:otevreno?`<p>${E(otevreno)}</p><button type="button" data-a="splneno">Splněno, chci hvězdu</button><button type="button" class="lnk" data-a="skryt">Schovat</button>`:`<img class="pic plav" src="obalka.webp" alt="Zapečetěná obálka"><p class="sm">Mise pro: ${E(jm(ja))}</p><button type="button" data-a="ukaz">Ukázat, nikdo se nedívá</button>`}</div>
+ <div class="env">${d?`<span style="font-size:60px;line-height:0">${st('pop')}</span><p>Splněno!</p><p class="sm">Další mise na tebe čeká zítra ráno.</p>`:otevreno?`<p>${E(otevreno)}</p><button type="button" data-a="splneno">${jiste?'Opravdu splněno? Ťukni ještě jednou':'Splněno, chci hvězdu'}</button><button type="button" class="lnk" data-a="skryt">Schovat</button>`:`<img class="pic plav" src="obalka.webp" alt="Zapečetěná obálka"><p class="sm">Mise pro: ${E(jm(ja))}</p><button type="button" data-a="ukaz">Ukázat, nikdo se nedívá</button>`}</div>
  ${S.mise.length?`<p>Dnes už splnili: ${E(jmena(S.mise))}.</p>`:''}</div>`},
 fin(){const c=soucty(),n=c.reduce((a,p)=>a+p.k+1,0),top=c.filter(p=>p.k&&p.k===c[0].k),k=S.losy.length;
  return `<div class="klo"><img src="klobouk.webp" alt="Klobouk plný lístků">${['#ffc54a','#ef5a5a','#4fc3b5','#ffc54a','#ef5a5a','#4fc3b5','#ffe39a'].map((c,i)=>`<i style="--c:${c};left:${8+i*13.5}%;top:${2+i*37%17}%;animation-delay:${(-i*1.7)%5}s;animation-duration:${4+i%3}s"></i>`).join('')}</div>
@@ -246,7 +246,7 @@ function toc(i){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 const konecna=()=>{$('#nav').hidden=true;$('#scr').innerHTML='<div class="pad top"><h1>Hvězdy nad chatou</h1><p>Tady chybí kód vaší chaty. Otevři celý odkaz, který ti přišel.</p></div>'};
 async function akce(p,po){if(busy)return;busy=true;try{const n=await rpc('hv_akce',{p_kod:kod,p:{...p,o:org||null,ja}});po?.(n);prijmi(n)}catch(e){say(e.name==='AbortError'||e instanceof TypeError?'Není signál. Zkus to ještě jednou.':'Nepovedlo se: '+e.message)}finally{busy=false}}
 const A={
- async tab(v){tab=v;kon=null;tip=null;otevreno=false;return 1},
+ async tab(v){tab=v;kon=null;tip=null;jiste=false;otevreno=false;return 1},
  async ja(v){ja=v;LS.set('ja-'+kod,v);url.searchParams.set('k',kod);url.searchParams.set('ja',v);history.replaceState(null,'',url);tab='obr';return 1},
  async obr(){tab='obr';return 1},
  async dejobr(v){await akce({a:'obrazek',hrac:ja,i:+v})},
@@ -270,8 +270,8 @@ const A={
  async pauza(v){const on=!N[v].z;if(!on&&!F.hraci.includes(v))F.hraci.push(v);await akce({a:'pauza',hrac:v,on})},
  async dorazil(v){await akce({a:'dorazil',hrac:v,on:true});if(!F.hraci.includes(v))F.hraci.push(v)},
  async ukaz(){try{otevreno=await rpc('hv_mise',{p_kod:kod,p_hrac:ja})||'Mise pro dnešek došly.'}catch{say('Není signál. Zkus to ještě jednou.')}},
- async skryt(){otevreno=false},
- async splneno(){await akce({a:'mise',hrac:ja});otevreno=false},
+ async skryt(){otevreno=false;jiste=false},
+ async splneno(){if(!jiste){jiste=true;clearTimeout(jisT);jisT=setTimeout(()=>{jiste=false;if(tab==='mise')draw()},5000);return}jiste=false;await akce({a:'mise',hrac:ja});otevreno=false},
  async losuj(){await akce({a:'losuj',i:S.losy.length})}
 };
 $('#app').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;if(!offline)$('#msg').hidden=true;b.disabled=true;const t=await A[b.dataset.a](b.dataset.v);draw(t)});
