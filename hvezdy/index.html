@@ -94,7 +94,12 @@ nav [aria-current=page] svg{fill:#ffc54a55;filter:drop-shadow(0 0 7px #ffb53a99)
 .prize{display:grid;gap:6px}.prize label{color:var(--mut)}
 .won{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:600;font-size:20px;color:var(--gold);background:var(--sel);border:1.5px solid var(--gold);border-radius:14px;padding:8px 14px;--w:38px}
 .tip{background:var(--card);border:1.5px solid var(--gold);border-radius:16px;padding:14px;display:grid;gap:8px}
-.hl .ovl{display:grid;grid-template-columns:1fr auto;gap:8px}.hl .ovl button{background:var(--sel);border:1.5px solid var(--gold);font-weight:500;padding:0 16px}.hl .ovl .x{background:none;border-color:var(--line);color:var(--mut)}.tab{width:100%;border-collapse:collapse}.tab td{padding:9px 0;border-bottom:1px solid var(--line)}.tab td+td{text-align:right;color:var(--gold);font-weight:500}
+.hl .ovl{display:grid;grid-template-columns:1fr auto;gap:8px}.hl .ovl button{background:var(--sel);border:1.5px solid var(--gold);font-weight:500;padding:0 16px}.hl .ovl .x{background:none;border-color:var(--line);color:var(--mut)}.run p.prv{color:#fff;font-size:15px;border-top:1.5px solid var(--line);padding-top:10px}
+.hb{display:grid;justify-items:center;text-align:center;gap:8px;background:#0b201d99;border-radius:16px;padding:16px 12px}.hb h2{font-size:25px;justify-content:center}.hb strong{font-size:84px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}.hb strong.malo{color:#ff7272}
+.run .dva{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dva button{min-height:60px;font-weight:600;font-size:18px;background:#ffffff14;border:1.5px solid #ffffff33}.dva .ano{background:var(--gold);color:#3a2503;border-color:var(--gold)}
+.run .big{background:linear-gradient(#f05252,#cf2f2f);border:1px solid #ff8f8f88;font-weight:600}
+.skore{list-style:none;margin:0;padding:0;display:grid;gap:6px;--w:32px}.skore li{display:flex;align-items:center;gap:10px;padding:5px 10px 5px 6px;border-radius:12px;border:1.5px solid #0000;font-weight:500}.skore .na{border-color:var(--gold);background:var(--sel)}.kz{margin-left:auto;display:flex;gap:5px}.kz svg{display:block;width:20px;height:27px}.kz rect{fill:none;stroke:var(--line);stroke-width:1.6}.kz path{fill:none}.kz .m rect{fill:#2f8f5b;stroke:var(--gold)}.kz .m path{fill:var(--gold)}
+.tab{width:100%;border-collapse:collapse}.tab td{padding:9px 0;border-bottom:1px solid var(--line)}.tab td+td{text-align:right;color:var(--gold);font-weight:500}
 details{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px 14px}details[open]{padding-bottom:14px}
 details summary{font-weight:500;font-size:17px;min-height:46px;display:flex;align-items:center;cursor:pointer;list-style:none;justify-content:space-between}summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0}details[open] summary::after{transform:rotate(225deg);margin-top:6px}details>div{display:grid;gap:12px;padding-top:4px}
 .obr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.obr button{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:7px;display:grid;place-items:center;--w:100%}.obr .ava{height:auto;aspect-ratio:1}.obr [aria-pressed=true]{border-color:var(--gold);background:var(--sel)}
@@ -135,7 +140,7 @@ const lis=k=>k===1?'1 lístek':k>1&&k<5?k+' lístky':k+' lístků';
 const hvezd=k=>k===1?'1 hvězdu':k<5?k+' hvězdy':k+' hvězd';
 const soucty=()=>S.hraci.map(p=>({...p,k:S.body.filter(b=>b.h===p.id).reduce((a,b)=>a+b.k,0)})).sort((a,b)=>b.k-a.k);
 const aktiv=()=>S.hraci.filter(p=>!p.z&&!p.m);
-const VERZE=5;let mt={};
+const VERZE=6;let mt={};
 const hlasi=()=>S.hlas||[];
 let posun=0,za=null,jiste=false,jisT;
 const otevrene=u=>u.sd&&!u.do&&Date.now()+posun<Date.parse(u.sd);
@@ -188,10 +193,23 @@ const PLAY='<svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" 
 const uvod=()=>`<button type="button" class="uv" data-a="video" aria-label="Přehrát úvodní video"><img src="video.webp" alt="" width="960" height="540"><span>${PLAY}</span></button>`;
 const zisk=ud=>{const o={};for(const b of S.body.filter(b=>b.u===ud)){(o[b.h]??={k:0,p:[]}).k+=b.k;o[b.h].p.push(b.p)}return Object.entries(o).sort((a,b)=>b[1].k-a[1].k)};
 const PRAV=`<p>Hrajte, co chcete. Hru založí organizátor a každému hráči se na mobilu otevřou dvě minuty na sázku. Vsadit můžeš i na sebe. Kdo to nestihne, sází na sebe automaticky.</p><p>Vítěz dostane hvězdy podle délky hry. Kdo na něj vsadil, dostane jednu.</p><table class="tab"><tr><td>Krátká, do 20 minut</td><td>1</td></tr><tr><td>Střední, do hodiny</td><td>2</td></tr><tr><td>Dlouhá, hodina až dvě</td><td>3, druhý 1</td></tr><tr><td>Celovečerní, přes dvě hodiny</td><td>5, druhý 2, ostatní 1</td></tr></table><p>Ve dvou se nesází. Stejná krátká hra se počítá nejvýš třikrát za den. Tajná mise je za jednu hvězdu a uznává ji organizátor.</p><p>Hvězdy se nikdy neberou. Kdo nechce hrát, dá si pauzu a o nic nepřijde.</p><p>Na Silvestra je každá hvězda jeden lístek v klobouku. Jeden lístek má každý jistý, i kdyby nehrál vůbec.</p>`;
+// hry na tahy (Hedbanz): kdo je na řadě, minutovka a počítání karet
+const hbs=u=>{const t=u.hb.t,c=i=>t.filter(x=>x.h===i).length,k=i=>t.filter(x=>x.h===i&&x.ok).length,m=Math.min(...u.h.map(c)),na=u.h.find(i=>c(i)===m),nej=Math.max(...u.h.map(k));return {n:t.length,k,na,kolo:m+1,nej,konec:t.length>0&&u.h.every(i=>c(i)===m)&&nej>=u.hb.cil,vit:u.h.filter(i=>nej>0&&k(i)===nej)}};
+const zbTah=u=>Math.ceil(u.hb.tah-(Date.now()+posun-Date.parse(u.hb.od))/1000);
+const KARTA='<svg viewBox="0 0 18 24" aria-hidden="true"><rect x="1" y="1" width="16" height="22" rx="3"/><path d="M9 6.500l1.700 3.500 3.800.5-2.800 2.700.7 3.800L9 15.200 5.600 17l.7-3.800-2.800-2.700 3.800-.5z"/></svg>';
+function hbKarta(u){const h=hbs(u),b=u.hb.od;
+ return `${h.konec?`<div class="hb"><span class="ja" style="justify-content:center;--w:64px">${h.vit.map(ava).join('')}</span><h2>${h.vit.length>1?'Vyhráli':'Vyhrává'} ${E(jmena(h.vit))}!</h2></div>${org?`<button type="button" class="big" data-a="hbkonec" data-v="${u.id}">Rozdat hvězdy</button>`:'<p>Organizátor teď rozdá hvězdy.</p>'}`
+ :`<div class="hb" style="--w:76px">${ava(h.na)}<h2>${E(jm(h.na))} ${b?'hádá':'je na řadě'}</h2>${b?`<strong data-tah="${u.id}">${Math.max(0,zbTah(u))}</strong>`:`<p>${h.na===ja?'Dej si kartu na čelo a nedívej se na ni!':`Kolo ${h.kolo}. Karta na čelo a připravit otázky.`}</p>`}</div>
+ ${org?(b?`<div class="dva"><button type="button" class="ano" data-a="tah" data-v="${u.id}|ano|${h.n}">Uhodnuto</button><button type="button" data-a="tah" data-v="${u.id}|ne|${h.n}">Neuhodnuto</button></div>`:`<button type="button" class="big" data-a="tah" data-v="${u.id}|start|${h.n}">Spustit minutu</button>`):''}`}
+ <ul class="skore">${u.h.map(i=>`<li class="${i===h.na&&!h.konec?'na':''}">${ava(i)}<span>${E(jm(i))}</span><span class="kz" aria-label="${h.k(i)} z ${u.hb.cil}">${Array.from({length:u.hb.cil},(_,x)=>`<i class="${x<h.k(i)?'m':''}">${KARTA}</i>`).join('')}</span></li>`).join('')}</ul>
+ ${org&&h.n?`<button type="button" class="lnk" data-a="tah" data-v="${u.id}|zpet|${h.n}">Vrátit poslední tah</button>`:''}`}
+let zvuk=null,pipnuto='';
+const pip=()=>{try{navigator.vibrate?.([300,120,300]);if(zvuk)for(const [t,f] of[[0,880],[.22,880],[.44,1320]]){const o=zvuk.createOscillator(),g=zvuk.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,zvuk.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,zvuk.currentTime+t+.2);o.connect(g).connect(zvuk.destination);o.start(zvuk.currentTime+t);o.stop(zvuk.currentTime+t+.21)}}catch{}};
 function karta(u){const o=otevrene(u),ja2=za?.id===u.id?za.h:ja,sazi=o&&u.h.includes(ja2),s=u.s||{},ceka=u.h.filter(i=>!s[i]);
  return `<div class="run"><div class="kar"><img src="karty.webp" alt=""><h2>${E(u.n)}</h2><span class="hv" aria-label="za ${hvezd(VYHRA[u.d])}">${st().repeat(VYHRA[u.d])}</span></div>
  ${sazi?`<h2>${ja2===ja?'Kdo podle tebe vyhraje?':`Na koho sází ${E(jm(ja2))}?`}</h2><p>${ja2===ja?'Klidně vsaď na sebe. ':''}Zavírá se za <b data-do="${u.id}">${zbyva(u)}</b>.</p><div class="who">${u.h.map(i=>`<button type="button" class="per" data-a="sazka" data-v="${u.id}|${E(ja2)}|${E(i)}" aria-pressed="${s[ja2]===i}">${ava(i)}${E(jm(i))}</button>`).join('')}</div>${ja2!==ja?'<button type="button" class="lnk" data-a="zaniko">Zpátky</button>':''}`:''}
- ${o?`<p>Vsazeno ${u.h.length-ceka.length} z ${u.h.length}.${sazi?'':` Zavírá se za <b data-do="${u.id}">${zbyva(u)}</b>.`}${ceka.length&&!org?` Čeká se na: ${E(jmena(ceka))}.`:''}</p>${org&&ceka.length&&!za?`<p>Chybí ještě tihle. Kdo nemá mobil po ruce, vsaď za něj:</p><div class="chips">${ceka.map(i=>`<button type="button" class="chip" data-a="zakoho" data-v="${u.id}|${E(i)}">${E(jm(i))}</button>`).join('')}</div>`:''}`
+ ${u.hb&&!o?hbKarta(u):''}
+ ${o?`<p>Vsazeno ${u.h.length-ceka.length} z ${u.h.length}.${sazi?'':` Zavírá se za <b data-do="${u.id}">${zbyva(u)}</b>.`}${ceka.length&&!org?` Čeká se na: ${E(jmena(ceka))}.`:''}</p>${org&&ceka.length&&!za?`<p>Chybí ještě tihle. Kdo nemá mobil po ruce, vsaď za něj:</p><div class="chips">${ceka.map(i=>`<button type="button" class="chip" data-a="zakoho" data-v="${u.id}|${E(i)}">${E(jm(i))}</button>`).join('')}</div>`:''}${org?`<button type="button" class="lnk" data-a="zavri" data-v="${u.id}">Zavřít sázky hned</button>`:''}`
  :u.sd?`<p>Hraje se (${cas(u.od)}), sázky jsou zavřené.</p><dl class="ver">${u.h.map(i=>[i,u.h.filter(x=>(s[x]||x)===i)]).filter(x=>x[1].length).map(([i,x])=>`<div><dt>${ava(i)}${E(jm(i))}</dt><dd>sází ${E(jmena(x))}</dd></div>`).join('')}</dl>`:`<p>Hraje se (${cas(u.od)}), tentokrát bez sázek.</p>`}
  ${org?`<div class="ovl"><button type="button" data-a="dohrano" data-v="${u.id}">Dohráno</button><button type="button" class="x" data-a="zrus" data-v="${u.id}">${tip===u.id?'Opravdu zrušit?':'Zrušit'}</button></div>`:''}</div>`}
 const V={
@@ -207,9 +225,9 @@ nebe(){const c=soucty(),b=bezi(),hot=S.ud.filter(u=>u.do),last=hot[hot.length-1]
  <details id="pr"><summary>Jak se hraje</summary><div>${S.video?uvod():''}${PRAV}</div></details>
  <div class="ja">${ava(ja)}<p>Na tomhle mobilu hraje <b>${E(jm(ja))}</b>.</p></div><div class="chips"><button type="button" class="chip" data-a="obr">Změnit obrázek</button><button type="button" class="chip" data-a="nejsem">To nejsem já</button></div></div>`},
 obr(){return `<div class="pad top"><h1>Vyber si obrázek</h1><p>Takhle tě uvidí ostatní. Změnit ho můžeš kdykoli.</p><div class="obr">${Array.from({length:20},(_,i)=>`<button type="button" data-a="dejobr" data-v="${i+1}" aria-pressed="${N[ja].o===i+1}" aria-label="Obrázek ${i+1}"><span class="ava" style="--c:${E(N[ja].c)};--x:${i%4*100/3}%;--y:${Math.floor(i/4)*25}%"></span></button>`).join('')}</div><button type="button" class="big" data-a="tab" data-v="nebe">Hotovo</button></div>`},
-nova(){const q=norm(F.q),pop=['prsi','dobble','bang','carcassonne','activity','osadnicizkatanu','clovececenezlobse','kviz','uno','krycijmena'];
+nova(){const q=norm(F.q),pop=['prsi','dobble','bang','carcassonne','activity','osadnicizkatanu','clovececenezlobse','kviz','hedbanz','uno','krycijmena'];
  const nal=q?K.filter(g=>norm(g.n).includes(q)).sort((a,b)=>norm(a.n).indexOf(q)-norm(b.n).indexOf(q)).slice(0,8):pop.map(p=>K.find(g=>norm(g.n)===p)).filter(Boolean),pres=K.some(g=>norm(g.n)===q);
- return `<div class="pad top"><h2>Co hrajete?</h2>${F.nazev?`<div class="run"><h2>${E(F.nazev)}${F.delka?`<span>${st().repeat(VYHRA[F.delka])}</span>`:''}</h2>${F.delka?`<p>${DEL[F.delka]}. Vítěz dostane ${hvezd(VYHRA[F.delka])}.</p>`:'<p>Tuhle hru neznám. Vyber dole, jak je dlouhá.</p>'}<button type="button" data-a="jina">Vybrat jinou hru</button></div>
+ return `<div class="pad top"><h2>Co hrajete?</h2>${F.nazev?`<div class="run"><h2>${E(F.nazev)}${F.delka?`<span>${st().repeat(VYHRA[F.delka])}</span>`:''}</h2>${F.delka?`<p>${DEL[F.delka]}. Vítěz dostane ${hvezd(VYHRA[F.delka])}.</p>`:'<p>Tuhle hru neznám. Vyber dole, jak je dlouhá.</p>'}${F.p?`<p class="prv">${E(F.p)}</p>`:''}<button type="button" data-a="jina">Vybrat jinou hru</button></div>
  ${F.zmena||!F.delka?`<h3>Jak dlouho se hraje?</h3><div class="len">${[1,2,3,4].map(d=>`<button type="button" data-a="delka" data-v="${d}" aria-pressed="${F.delka===d}"><span>${DEL[d]}</span><span>${st().repeat(VYHRA[d])}</span></button>`).join('')}</div>`:`<button type="button" class="lnk" data-a="zmena">U nás trvá jinak dlouho</button>`}
  <h2>Kdo hraje?</h2><p>${lidi(F.hraci.length)[0]==='0'?'Zatím nikdo.':`Hraje ${lidi(F.hraci.length)}. ${F.hraci.length>2?'Každému se na mobilu otevře sázka.':'Ve dvou se nesází.'}`}</p><div class="who">${aktiv().map(p=>per(p.id,'hraje',F.hraci.includes(p.id),F.hraci.includes(p.id)?'':'off')).join('')}</div>
  <button type="button" class="big" data-a="start" ${F.delka&&F.hraci.length?'':'disabled'}>${KOSTKY}Začínáme</button>`
@@ -262,13 +280,13 @@ const A={
  async nejsem(){ja='';return 1},
  async plocha(){LS.set('plocha',1)},
  async nova(){F={...nova(),hraci:F.hraci};tab='nova';return 1},
- async hra(v){const g=K.find(g=>norm(g.n)===norm(v));F.nazev=g?.n||v;F.delka=g?.d||0;F.zmena=false;return 1},
+ async hra(v){const g=K.find(g=>norm(g.n)===norm(v));F.nazev=g?.n||v;F.delka=g?.d||0;F.p=g?.p||'';F.zmena=false;return 1},
  async jina(){F.nazev='';F.q='';F.delka=0;return 1},
  async zmena(){F.zmena=true},
  async delka(v){F.delka=+v},
  async hraje(v){F.hraci=S.hraci.map(p=>p.id).filter(i=>i===v?!F.hraci.includes(i):F.hraci.includes(i))},
  async start(){let ok;await akce({a:'start',nazev:F.nazev,delka:F.delka,hraci:F.hraci},n=>{ok=1;vys=null;kon={muj:n.ud?.filter(u=>!u.do).pop()?.id}});if(ok){F={...nova(),hraci:F.hraci};kon=null;tab='nebe';rpc('hv_katalog',{p_kod:kod}).then(k=>K=k).catch(()=>{});return 1}},
- async dohrano(v){kon={id:+v,v:[],d:[]};tab='konec';return 1},
+ async dohrano(v){const u=S.ud.find(u=>u.id===+v);kon={id:+v,v:u?.hb?hbs(u).vit:[],d:[]};tab='konec';return 1},
  async vit(v){kon.v=kon.v.includes(v)?kon.v.filter(x=>x!==v):[...kon.v,v];kon.d=kon.d.filter(x=>!kon.v.includes(x))},
  async dru(v){kon.d=kon.d.includes(v)?kon.d.filter(x=>x!==v):[...kon.d,v]},
  async rozdat(){const id=kon.id;let ok;await akce({a:'konec',id,vitezove:kon.v,druzi:kon.d},()=>{ok=1;vys=id});if(ok){kon=null;tab='vys';return 1}},
@@ -278,6 +296,9 @@ const A={
  async bezvidea(){LS.set('video-1',1);say('Video najdeš dole v části Jak se hraje.',5000)},
  async uznat(v){const [h,den,ano]=v.split('|');await akce({a:'uznat',hrac:h,den,ano:ano==='1'});if(ano==='1')return 1},
  async sazka(v){const [id,h,t]=v.split('|');await akce({a:'sazka',id:+id,hrac:h,tip:t});if(h!==ja)za=null},
+ async zavri(v){za=null;await akce({a:'zavri',id:+v})},
+ async tah(v){const [id,co,n]=v.split('|');await akce({a:'tah',id:+id,co,n:+n})},
+ async hbkonec(v){const u=S.ud.find(u=>u.id===+v);let ok;await akce({a:'konec',id:+v,vitezove:hbs(u).vit},()=>{ok=1;vys=+v});if(ok){tab='vys';return 1}},
  async zakoho(v){const [id,h]=v.split('|');za={id:+id,h}},
  async zaniko(){za=null},
  async pauza(v){const on=!N[v].z;if(!on&&!F.hraci.includes(v))F.hraci.push(v);await akce({a:'pauza',hrac:v,on})},
@@ -287,13 +308,14 @@ const A={
  async splneno(){if(!jiste){jiste=true;clearTimeout(jisT);jisT=setTimeout(()=>{jiste=false;if(tab==='mise')draw()},5000);return}jiste=false;await akce({a:'mise',hrac:ja});otevreno=false},
  async losuj(){await akce({a:'losuj',i:S.losy.length})}
 };
-$('#app').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;if(!offline)$('#msg').hidden=true;b.disabled=true;const t=await A[b.dataset.a](b.dataset.v);b.disabled=false;draw(t)});
+$('#app').addEventListener('click',async e=>{if(!zvuk)try{zvuk=new (window.AudioContext||window.webkitAudioContext)()}catch{}zvuk?.resume?.();const b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;if(!offline)$('#msg').hidden=true;b.disabled=true;const t=await A[b.dataset.a](b.dataset.v);b.disabled=false;draw(t)});
 $('#scr').addEventListener('input',e=>{if(e.target.id==='q'){F.q=e.target.value;const q=norm(F.q);$('#nal').outerHTML=new DOMParser().parseFromString(V.nova(),'text/html').querySelector('#nal').outerHTML}});
 $('#scr').addEventListener('keydown',e=>{if(e.target.id==='q'&&e.key==='Enter'&&F.q.trim()){const b=$('#nal [data-a]');b?.click()}});
 $('#scr').addEventListener('change',e=>{if(e.target.dataset.p)akce({a:'cena',i:+e.target.dataset.p,text:e.target.value})});
 async function sleduj(){if(document.hidden||busy)return;try{const n=await rpc('hv_stav',{p_kod:kod,p_ver:S?.ver??null});if(offline){offline=false;$('#msg').hidden=true}if(busy)return;const prvni=!S;if(prijmi(n)){const f=document.activeElement;if(prvni||!(tab==='nova'&&f?.id==='q')){draw(prvni);if(dolu){dolu=0;$('.run')?.scrollIntoView({block:'center'})}}}}catch{if(!offline){offline=true;say('Není signál, zkouším to znovu.',6e5)}}}
 $('#vid video').addEventListener('ended',()=>{A.zavrivid();draw()});
-(async()=>{if(!kod)return konecna();LS.set('kod',kod);rpc('hv_katalog',{p_kod:kod}).then(k=>{K=k;if(tab==='nova')draw()}).catch(()=>{});await sleduj();setInterval(sleduj,3000);let bylo='';setInterval(()=>{if(!S)return;const o=bezi().filter(otevrene);for(const e of document.querySelectorAll('[data-do]')){const u=o.find(u=>u.id===+e.dataset.do);if(u)e.textContent=zbyva(u)}const k=o.map(u=>u.id).join();if(k!==bylo){bylo=k;if(tab==='nebe'&&!busy)draw()}},1000);document.addEventListener('visibilitychange',sleduj)})();
+(async()=>{if(!kod)return konecna();LS.set('kod',kod);rpc('hv_katalog',{p_kod:kod}).then(k=>{K=k;if(tab==='nova')draw()}).catch(()=>{});await sleduj();setInterval(sleduj,3000);let bylo='';setInterval(()=>{if(!S||document.hidden)return;const o=bezi().filter(otevrene);for(const e of document.querySelectorAll('[data-do]')){const u=o.find(u=>u.id===+e.dataset.do);if(u)e.textContent=zbyva(u)}for(const e of document.querySelectorAll('[data-tah]')){const u=S.ud.find(u=>u.id===+e.dataset.tah);if(!u?.hb?.od)continue;const z=zbTah(u);e.textContent=z>0?z:'Čas!';e.className=z<=10?'malo':'';if(z<=0&&pipnuto!==u.id+u.hb.od){pipnuto=u.id+u.hb.od;if(z>-5&&(org||hbs(u).na===ja))pip()}}
+ const k=o.map(u=>u.id).join();if(k!==bylo){bylo=k;if(tab==='nebe'&&!busy)draw()}},1000);document.addEventListener('visibilitychange',sleduj)})();
 }
 </script>
 </body>
