@@ -42,7 +42,7 @@ button:disabled{opacity:.45}
 .lnk{background:none;font-weight:500;text-decoration:underline;text-underline-offset:4px;color:var(--mut);padding:0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--card);border:1.5px solid var(--line);padding:8px 14px;font-weight:500;text-align:left}
-.ava{display:block;width:var(--w,46px);height:var(--w,46px);border-radius:50%;flex:none;background:url(lide2.webp) var(--x) var(--y)/400% 500%,radial-gradient(circle at 50% 30%,#ffffff8c,#fff0 70%),var(--c)}
+.ava{display:block;width:var(--w,46px);height:var(--w,46px);border-radius:50%;flex:none;background:url(lide3.webp) var(--x) var(--y)/400% 500%,radial-gradient(circle at 50% 30%,#ffffff8c,#fff0 70%),var(--c)}
 .who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .per{background:linear-gradient(var(--card2),var(--card));border:2px solid var(--line);font-weight:500;font-size:15px;padding:10px 4px 9px;display:grid;justify-items:center;align-content:center;gap:6px;transition:transform .15s,border-color .15s,background .15s}
 .per:active{transform:scale(.95)}
@@ -135,7 +135,7 @@ const lis=k=>k===1?'1 lístek':k>1&&k<5?k+' lístky':k+' lístků';
 const hvezd=k=>k===1?'1 hvězdu':k<5?k+' hvězdy':k+' hvězd';
 const soucty=()=>S.hraci.map(p=>({...p,k:S.body.filter(b=>b.h===p.id).reduce((a,b)=>a+b.k,0)})).sort((a,b)=>b.k-a.k);
 const aktiv=()=>S.hraci.filter(p=>!p.z&&!p.m);
-const VERZE=4;let mt={};
+const VERZE=5;let mt={};
 const hlasi=()=>S.hlas||[];
 let posun=0,za=null,jiste=false,jisT;
 const otevrene=u=>u.sd&&!u.do&&Date.now()+posun<Date.parse(u.sd);
@@ -206,7 +206,7 @@ nebe(){const c=soucty(),b=bezi(),hot=S.ud.filter(u=>u.do),last=hot[hot.length-1]
  ${org&&S.hraci.some(p=>p.m)?`<details id="dz"><summary>Někdo dorazil?</summary><div><p>Ťukni na jeho jméno a od téhle chvíle hraje s vámi.</p><div class="who">${S.hraci.filter(p=>p.m).map(p=>per(p.id,'dorazil',false,'off')).join('')}</div></div></details>`:''}
  <details id="pr"><summary>Jak se hraje</summary><div>${S.video?uvod():''}${PRAV}</div></details>
  <div class="ja">${ava(ja)}<p>Na tomhle mobilu hraje <b>${E(jm(ja))}</b>.</p></div><div class="chips"><button type="button" class="chip" data-a="obr">Změnit obrázek</button><button type="button" class="chip" data-a="nejsem">To nejsem já</button></div></div>`},
-obr(){return `<div class="pad top"><h1>Vyber si obrázek</h1><p>Takhle tě uvidí ostatní. Změnit ho můžeš kdykoli.</p><div class="obr">${Array.from({length:18},(_,i)=>`<button type="button" data-a="dejobr" data-v="${i+1}" aria-pressed="${N[ja].o===i+1}" aria-label="Obrázek ${i+1}"><span class="ava" style="--c:${E(N[ja].c)};--x:${i%4*100/3}%;--y:${Math.floor(i/4)*25}%"></span></button>`).join('')}</div><button type="button" class="big" data-a="tab" data-v="nebe">Hotovo</button></div>`},
+obr(){return `<div class="pad top"><h1>Vyber si obrázek</h1><p>Takhle tě uvidí ostatní. Změnit ho můžeš kdykoli.</p><div class="obr">${Array.from({length:20},(_,i)=>`<button type="button" data-a="dejobr" data-v="${i+1}" aria-pressed="${N[ja].o===i+1}" aria-label="Obrázek ${i+1}"><span class="ava" style="--c:${E(N[ja].c)};--x:${i%4*100/3}%;--y:${Math.floor(i/4)*25}%"></span></button>`).join('')}</div><button type="button" class="big" data-a="tab" data-v="nebe">Hotovo</button></div>`},
 nova(){const q=norm(F.q),pop=['prsi','dobble','bang','carcassonne','activity','osadnicizkatanu','clovececenezlobse','kviz','uno','krycijmena'];
  const nal=q?K.filter(g=>norm(g.n).includes(q)).sort((a,b)=>norm(a.n).indexOf(q)-norm(b.n).indexOf(q)).slice(0,8):pop.map(p=>K.find(g=>norm(g.n)===p)).filter(Boolean),pres=K.some(g=>norm(g.n)===q);
  return `<div class="pad top"><h2>Co hrajete?</h2>${F.nazev?`<div class="run"><h2>${E(F.nazev)}${F.delka?`<span>${st().repeat(VYHRA[F.delka])}</span>`:''}</h2>${F.delka?`<p>${DEL[F.delka]}. Vítěz dostane ${hvezd(VYHRA[F.delka])}.</p>`:'<p>Tuhle hru neznám. Vyber dole, jak je dlouhá.</p>'}<button type="button" data-a="jina">Vybrat jinou hru</button></div>
