@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Hvězdy nad chatou: zpětné tipy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b201d">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0b201d;--card:#15332e;--card2:#1b403a;--line:#2f5d53;--txt:#fff;--mut:#a9c4bc;--gold:#ffc54a;--sel:#3a3517}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;color-scheme:dark;background:#071614;color:var(--txt);font:400 16px/1.5 Rubik,system-ui,sans-serif}
+#app{max-width:520px;min-height:100vh;min-height:100dvh;margin:auto;background:radial-gradient(120% 60% at 50% 0,#14352f,var(--bg) 70%)}
+h1,h2{font-weight:600;line-height:1.18;margin:0;text-wrap:balance}h1{font-size:29px}h2{font-size:24px}
+p{margin:0;color:var(--mut)}p b{color:var(--txt);font-weight:500}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;border-radius:14px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{height:190px;position:relative;overflow:hidden}.hero img{width:100%;height:100%;object-fit:cover;object-position:62% 62%;display:block}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(#10291f00,#11302b)}
+.pad{padding:4px 16px calc(28px + env(safe-area-inset-bottom));display:grid;gap:14px;position:relative}
+.ja{display:flex;align-items:center;gap:14px;--w:58px}
+.ava{display:block;width:var(--w,46px);height:var(--w,46px);border-radius:50%;flex:none;background:url(lide3.webp) var(--x) var(--y)/400% 500%,radial-gradient(circle at 50% 30%,#ffffff8c,#fff0 70%),var(--c)}
+.run{background:linear-gradient(135deg,var(--card2),var(--card) 55%,#3b3a1e);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.per{background:linear-gradient(var(--card2),var(--card));border:2px solid var(--line);font-weight:500;font-size:15px;padding:10px 4px 9px;display:grid;justify-items:center;gap:6px}
+.per[aria-pressed=true]{border-color:var(--gold);background:var(--sel);box-shadow:0 0 16px #ffb53a2e}
+.big{display:flex;align-items:center;justify-content:center;background:linear-gradient(#f05252,#cf2f2f);color:#fff;font-weight:600;font-size:19px;min-height:60px;width:100%;padding:8px 14px;border:1px solid #ff8f8f88;border-radius:14px;box-shadow:0 5px 0 #8f1d1d,0 10px 26px #e23c3c4d;text-decoration:none}
+.big:disabled{opacity:.45;box-shadow:none}
+.vys{text-align:center;justify-items:center;padding:24px 16px}
+.lid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;--w:62px}.lid div{display:grid;justify-items:center;gap:4px;font-weight:500}
+.s{width:1em;height:1em;fill:var(--gold);filter:drop-shadow(0 0 8px #ffb53a88)}.vys .s{font-size:64px;animation:pop .8s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes pop{from{transform:scale(0) rotate(-90deg)}}
+.sou{list-style:none;margin:0;padding:0;display:grid;gap:8px}.sou li{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:10px 14px}.sou b{font-weight:500;display:block}.sou span{color:var(--mut);font-size:15px}.sou .s{font-size:26px;flex:none}
+.err{border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;background:#122e29;font-weight:500}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="st" viewBox="0 0 24 24"><path d="M12 1.6l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.700l-6.400 3.600L7 14.100l-5.300-5 7.200-.9z"/></symbol></svg>
+<main id="app"><div class="hero"><img src="chata.webp" alt="Zasněžená chata v noci"></div><div class="pad" id="scr" aria-live="polite"><h1>Rozsvěcím nebe…</h1></div></main>
+<script>
+{
+const API='https://dltopsftcmkxqrcobgrc.supabase.co/rest/v1/rpc/',KEY='sb_publishable_oP_ubtkXh67aMvh2gfWZ4w_Sz9_uOG2';
+const q=new URL(location.href).searchParams,kod=q.get('k')||'',ja=q.get('ja')||'';
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),scr=document.getElementById('scr');
+const st='<svg class="s" aria-hidden="true"><use href="#st"/></svg>';
+const ava=p=>`<span class="ava" style="--c:${E(p.c)};--x:${(p.o-1)%4*100/3}%;--y:${Math.floor((p.o-1)/4)*25}%"></span>`;
+let S=null,vyber='',ukaz=0,chyba='',busy=false;
+async function rpc(b){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(API+'hv_zpetne',{method:'POST',signal:c.signal,headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_kod:kod,p_hrac:ja,...b})});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+const kdy=d=>{const t=new Date(d),den=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),r=Math.round((den(new Date())-den(t))/864e5);return (r===0?'dnes':r===1?'včera':r===2?'předevčírem':t.toLocaleDateString('cs',{day:'numeric',month:'numeric'}))+', '+t.toLocaleTimeString('cs',{hour:'numeric',minute:'2-digit'})};
+const hvezd=k=>k===1?'1 hvězdu':k>1&&k<5?k+' hvězdy':k+' hvězd';
+const doAppky=`<a class="big" href="./?k=${encodeURIComponent(kod)}&amp;ja=${encodeURIComponent(ja)}">Otevřít appku</a>`;
+const err=()=>chyba?`<p class="err" role="alert">${E(chyba)}</p>`:'';
+function draw(){
+ if(!S){scr.innerHTML=`<h1>Hvězdy nad chatou</h1>${err()||'<p>Rozsvěcím nebe…</p>'}${chyba?'<button type="button" class="big" data-a="znovu">Zkusit znovu</button>':''}`;return}
+ if(S.chyba){scr.innerHTML='<h1>Hvězdy nad chatou</h1><p>Tenhle odkaz není celý. Načti QR kód ještě jednou.</p>';return}
+ const n=S.hry.length,u=ukaz&&S.hry.find(g=>g.id===ukaz),d=S.hry.find(g=>!g.tip),hlava=`<div class="ja">${ava(S.ja)}<div><h1>Vítej na chatě!</h1><p>Teď tipuje <b>${E(S.ja.n)}</b>.</p></div></div>`;
+ if(u){const v=u.h.filter(p=>u.v.includes(p.id)),t=u.h.find(p=>p.id===u.tip);
+  scr.innerHTML=`<div class="run vys">${u.hv?st:''}<h1>${u.hv?'Trefa! Máš hvězdu.':'Tentokrát vedle'}</h1><p>${E(u.n)}, ${E(kdy(u.kdy))}. ${v.length>1?'Vyhráli:':'Vítěz:'}</p><div class="lid">${v.map(p=>`<div>${ava(p)}${E(p.n)}</div>`).join('')}</div>${u.hv?'':`<p>Tvůj tip: <b>${E(t?.n)}</b></p>`}</div><button type="button" class="big" data-a="dal">${d?'Další hra':'Hotovo'}</button>`;return}
+ if(!n){scr.innerHTML=hlava+'<p>Zatím se nic neodehrálo bez tebe, takže není co tipovat. Rovnou do hry!</p>'+doAppky;return}
+ if(!d){const k=S.hry.filter(g=>g.hv).length;
+  scr.innerHTML=`${hlava.replace('Vítej na chatě!',k?`Máš ${hvezd(k)}!`:'Máš natipováno').replace('Teď tipuje','Tipy zadal')}<ul class="sou">${S.hry.map(g=>`<li><div><b>${E(g.n)}</b><span>${E(kdy(g.kdy))}, tvůj tip: ${E(g.h.find(p=>p.id===g.tip)?.n)}</span></div>${g.hv?st:''}</li>`).join('')}</ul><p>${k?'Hvězdy už svítí všem na mobilech.':'Nevadí, hvězdy se dají získat v dalších hrách.'} Od teď hraješ s ostatními.</p>${doAppky}`;return}
+ const i=S.hry.indexOf(d);
+ scr.innerHTML=`${hlava}${i?'':`<p>Tyhle hry se odehrály bez tebe. Zkus uhodnout, kdo je vyhrál. Za každou trefu dostaneš hvězdu.</p>`}<div class="run"><div><p>Hra ${i+1} z ${n}, ${E(kdy(d.kdy))}</p><h2>${E(d.n)}</h2></div><p><b>Kdo podle tebe vyhrál?</b>${d.tym?' Hrálo se na týmy, stačí trefit jednoho z vítězů.':''}</p><div class="who">${d.h.map(p=>`<button type="button" class="per" data-a="vyber" data-v="${E(p.id)}" aria-pressed="${vyber===p.id}">${ava(p)}${E(p.n)}</button>`).join('')}</div></div>${err()}<button type="button" class="big" data-a="tip" ${vyber&&!busy?'':'disabled'}>${busy?'Posílám…':'Potvrdit tip'}</button><p>Každou hru můžeš tipnout jen jednou. Výsledek uvidíš hned po potvrzení.</p>`}
+async function nacti(){chyba='';draw();try{S=await rpc({})}catch{chyba='Není signál. Zkus to ještě jednou.'}draw()}
+const A={znovu:nacti,
+ vyber(v){vyber=v;chyba='';draw()},
+ dal(){ukaz=0;vyber='';draw();scrollTo(0,0)},
+ async tip(){const d=S.hry.find(g=>!g.tip);if(busy||!vyber||!d)return;busy=true;chyba='';draw();
+  try{const n=await rpc({p_ud:d.id,p_tip:vyber});S=n;if(n.hry?.find(g=>g.id===d.id)?.tip)ukaz=d.id;else chyba='Tip se neuložil. Zkus to ještě jednou.'}catch{chyba='Není signál. Zkus to ještě jednou.'}
+  busy=false;draw();if(ukaz)scrollTo(0,0)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.v)});
+if(kod&&ja)nacti();else{S={chyba:1};draw()}
+}
+</script>
+</body>
+</html>
